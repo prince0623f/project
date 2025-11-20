@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Vegetable Freshness Detection Dashboard</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="/static/style.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+  <!-- BACKGROUND -->
+  <div class="live-bg">
+    <div class="animated-gradient"></div>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="logo">AI Freshness</div>
+      <div class="tag">Vegetable Freshness Detection • Tomato dataset</div>
+    </div>
+
+    <nav>
+      <a href="#about">About</a>
+      <a href="#dataset">Dataset</a>
+      <a href="#accuracy">Accuracy</a>
+      <a href="#upload">Upload</a>
+    </nav>
+
+    <div class="header-cta">
+      <button class="try-btn" onclick="document.getElementById('upload').scrollIntoView({behavior:'smooth'})">
+        <i class="fa-solid fa-flask-vial" style="margin-right:8px"></i> Try Model
+      </button>
+      <button class="secondary-btn" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <!-- LEFT SIDE -->
+    <div class="left">
+
+      <!-- HERO -->
+      <div class="hero-card">
+        <div class="hero-left">
+          <h1>AI Vegetable Freshness Detection</h1>
+          <p>Classifies tomatoes into <strong>Ripe, Unripe, Old, and Damaged</strong> using a trained CNN model.</p>
+
+          <div class="kpis">
+            <div class="kpi">
+              <h4>Dataset</h4>
+              <p>1.6k+ Images</p>
+            </div>
+            <div class="kpi">
+              <h4>Classes</h4>
+              <p>4 Types</p>
+            </div>
+            <div class="kpi">
+              <h4>Model</h4>
+              <p>CNN Based</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="width:220px;text-align:right;">
+          <div style="font-size:12px;color:var(--muted);">Status</div>
+          <div style="margin-top:14px;font-weight:700;font-size:20px;color:var(--accent);">Prototype</div>
+          <div style="margin-top:18px;">
+            <button class="try-btn" onclick="document.getElementById('upload').scrollIntoView({behavior:'smooth'})">Test Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHY SECTION -->
+      <div class="section" id="about">
+        <h2>Why This Model is Useful?</h2>
+        <p style="color:var(--muted);margin-top:8px;">This model automates vegetable freshness grading. Helps farmers, vendors & customers reduce food waste and maintain quality.</p>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Automated Visual Grading</h3>
+            <p>Fast, objective, and consistent grading compared to manual inspection.</p>
+          </div>
+          <div class="card">
+            <h3>Supply-chain Loss Prevention</h3>
+            <p>Damaged or spoiled tomatoes can be filtered out early.</p>
+          </div>
+          <div class="card">
+            <h3>Mobile Deployment</h3>
+            <p>Works on edge/mobile devices for farmers & local markets.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATASET -->
+      <div class="section" id="dataset">
+        <h2>Dataset Summary</h2>
+        <p style="color:var(--muted);margin-top:8px;">Dataset includes images of tomatoes categorized into four freshness levels.</p>
+
+        <div class="dataset-grid">
+          <div class="dataset-card">
+            <h4>Ripe</h4>
+            <p>Bright red, ready to eat.</p>
+          </div>
+          <div class="dataset-card">
+            <h4>Unripe</h4>
+            <p>Green or partially red.</p>
+          </div>
+          <div class="dataset-card">
+            <h4>Old</h4>
+            <p>Soft, dark spots, low shelf life.</p>
+          </div>
+          <div class="dataset-card">
+            <h4>Damaged</h4>
+            <p>Bruised / cracked / fungal marks.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCURACY -->
+      <div class="section" id="accuracy">
+        <h2>Model Accuracy & Pipeline</h2>
+        <p style="color:var(--muted);margin-top:8px;">Example accuracy graph (replace with your training results).</p>
+
+        <div style="margin-top:14px;padding:12px;border-radius:12px;background:var(--glass);">
+          <canvas id="accuracyChart" height="120"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <aside class="right-side">
+
+      <!-- UPLOAD BOX -->
+      <div class="upload-box" id="upload">
+        <h3 style="margin-bottom:8px">Upload & Test</h3>
+        <p style="color:var(--muted);font-size:13px;">Upload tomato image for freshness prediction.</p>
+
+        <div class="upload-preview" id="preview">
+          <div style="text-align:center;color:var(--muted);">
+            <i class="fa-solid fa-image" style="font-size:36px;"></i>
+            <div style="margin-top:8px">No image selected</div>
+          </div>
+        </div>
+
+        <div class="file-input">
+          <input id="fileInput" type="file" accept="image/*">
+          <button class="secondary-btn" id="clearBtn">Clear</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div style="font-size:13px;color:var(--muted);">Predicted</div>
+          <div id="predLabel" class="class-pill">—</div>
+        </div>
+
+        <div style="margin-top:14px;font-size:12px;color:var(--muted);">
+          <strong>Note:</strong> Model prediction API will be added in backend.
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    © 2025 AI Freshness Detection — Built for Quality Produce.
+  </footer>
+
+  <!-- JS -->
+  <script>
+    function toggleTheme(){
+      alert("Theme toggle will be added later.");
+    }
+
+    const fileInput = document.getElementById("fileInput");
+    const preview = document.getElementById("preview");
+    const predLabel = document.getElementById("predLabel");
+    const clearBtn = document.getElementById("clearBtn");
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const url = URL.createObjectURL(file);
+      preview.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;">`;
+
+      // Placeholder prediction
+      const cls = ["Ripe", "Unripe", "Old", "Damaged"];
+      predLabel.textContent = cls[Math.floor(Math.random() * cls.length)];
+    });
+
+    clearBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      preview.innerHTML = `<div style="text-align:center;color:var(--muted);">
+        <i class="fa-solid fa-image" style="font-size:36px;"></i>
+        <div style="margin-top:8px">No image selected</div>
+      </div>`;
+      predLabel.textContent = "—";
+    });
+
+    // Chart.js sample graph
+    const ctx = document.getElementById("accuracyChart").getContext("2d");
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: ["1","2","3","4","5","6","7","8","9","10"],
+        datasets: [
+          {
+            label: "Train Accuracy",
+            data: [0.6,0.7,0.75,0.82,0.86,0.89,0.92,0.93,0.94,0.95],
+            tension: 0.4
+          }
+        ]
+      }
+    });
+  </script>
+
+</body>
+</html>
